@@ -5,7 +5,7 @@ function dataBinned = binning(data, binVector, mode)
 % Date Created: 2025-04-04
 % License: MIT
 % Reviewed by Lovelace's Square: Yes
-% Version: v 2.0
+% Version: v 2.1
 %
 % This function performs binning on an N-dimensional array. The binning
 % process involves grouping adjacent elements specified by `binVector`
@@ -59,8 +59,21 @@ function dataBinned = binning(data, binVector, mode)
 sizes = size(data);
 numDims = ndims(data);
 
-if length(binVector) ~= numDims
-    error('binVector must have the same number of dimensions as the data.');
+if ~isnumeric(binVector) || ~isreal(binVector) || ...
+        ~isvector(binVector) || isempty(binVector)
+    error('binVector must be a nonempty real numeric vector.');
+end
+
+binVector = double(binVector(:).');
+
+if numel(binVector) ~= numDims
+    error('binVector must contain one value per data dimension.');
+end
+
+if any(~isfinite(binVector)) || ...
+        any(binVector < 1) || ...
+        any(binVector ~= fix(binVector))
+    error('All bin sizes must be finite positive integers.');
 end
 
 % Compute truncated sizes so that each dimension is a multiple of the bin size
